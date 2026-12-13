@@ -1,4 +1,6 @@
 // Karta před hrou: rok na tachometru, název a jedna věta. Mezitím se připraví grafika levelu.
+// Karta zůstane INTRO_TIME sekund (ať si to každý stihne přečíst), mezerník nebo ťuknutí ji zkrátí.
+import { INTRO_TIME } from '../config.js';
 import { TEXTS } from '../texts.js';
 import { textWidth } from '../engine/font.js';
 
@@ -66,17 +68,23 @@ export class IntroScene {
     }
     this.odo.update(dt);
     const skip = this.t > 0.5 && this.game.input.confirmed();
-    if (this.ready && (this.t > 2.4 || skip || this.game.params.fast)) this.game.playLevel();
+    if (this.ready && (this.t > INTRO_TIME || skip || this.game.params.fast)) this.game.playLevel();
   }
 
   render() {
     const r = this.game.renderer;
     const W = r.viewW, H = r.viewH;
+    const touch = this.game.input.touchMode;
     r.rect(0, 0, W, H, '#0d0b10');
     const k = Math.min(1, this.t / 0.4);
-    this.odo.draw(r, W / 2, 70);
-    r.text(this.level.place.toUpperCase(), W / 2, 112, '#ffd547', { align: 'center', scale: 2, alpha: k });
-    r.text(wrap(this.level.tagline.toUpperCase(), W - 40), W / 2, 146, '#ffffff', { align: 'center', alpha: k });
-    if (!this.game.input.touchMode) r.text(TEXTS.controlsDesktop, W / 2, H - 40, '#9a90b0', { align: 'center', alpha: k });
+    this.odo.draw(r, W / 2, 60);
+    r.text(this.level.place.toUpperCase(), W / 2, 102, '#ffd547', { align: 'center', scale: 2, alpha: k });
+    r.text(wrap(this.level.tagline.toUpperCase(), W - 40), W / 2, 136, '#ffffff', { align: 'center', alpha: k });
+    if (!touch) r.text(TEXTS.controlsDesktop, W / 2, H - 70, '#9a90b0', { align: 'center', alpha: k });
+    // kolik ještě zbývá, než hra začne sama
+    r.text(touch ? TEXTS.introSkipTouch : TEXTS.introSkip, W / 2, H - 44, '#cfc6b6', { align: 'center', alpha: k });
+    const bw = 120, bx = Math.round(W / 2 - bw / 2), by = H - 22;
+    r.rect(bx - 1, by - 1, bw + 2, 5, '#3a3248', k);
+    r.rect(bx, by, Math.round(bw * Math.min(1, this.t / INTRO_TIME)), 3, '#ffd547', k);
   }
 }

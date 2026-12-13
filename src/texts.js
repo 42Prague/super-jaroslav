@@ -3,11 +3,14 @@
 export const TEXTS = {
   loading: 'NABÍJENÍ…',
   tapToStart: 'ŤUKNI NEBO STISKNI MEZERNÍK',
-  tapToStartDesktop: 'STISKNI MEZERNÍK',
   tapToStartTouch: 'ŤUKNI A JEDEME',
   rotatePhone: 'OTOČ TELEFON NA ŠÍŘKU',
   gift: 'DÁREK OD 42PRAGUE STUDENTŮ',
   credit: 'GRATULUJEME KE ZNOVUZVOLENÍ · 2026',
+  // karta před hrou (sama pokračuje, mezerník/ťuknutí ji zkrátí)
+  introSkip: 'MEZERNÍKEM HNED DO HRY',
+  introSkipTouch: 'ŤUKNUTÍM HNED DO HRY',
+  controlsDesktop: '← → BĚH · ↑ / MEZERNÍK SKOK',
   paused: 'PAUZA',
   resume: 'POKRAČOVAT',
   quit: 'ODEJÍT',
@@ -23,5 +26,4 @@ export const TEXTS = {
   notAllCoins: 'LIDÉ ČEKAJÍ NA VŠECH 42',
   again: 'ZNOVU',
   toTitle: 'ÚVOD',
-  controlsDesktop: '← → BĚH · ↑ / MEZERNÍK SKOK',
 };

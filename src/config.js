@@ -12,6 +12,9 @@ export const DPR_MAX = 2; // vyšší = ostřejší, ale náročnější na výk
 export const TILE = 16;
 export const STEP = 1 / 60; // pevný krok fyziky
 
+// Karta před hrou: jak dlouho zůstane, než hra začne sama (mezerník/ťuknutí ji zkrátí)
+export const INTRO_TIME = 8; // s
+
 // Pravidla
 export const COINS_PER_LEVEL = 42;
 export const MAX_HEARTS = 3;
