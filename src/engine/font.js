@@ -150,6 +150,23 @@ export function textWidth(text, font = FONT) {
   return Math.max(0, max);
 }
 
+/** Zalomí text po slovech tak, aby žádný řádek nebyl širší než maxW (pixelů). Vrací pole řádků. */
+export function wrapLines(text, maxW, font = FONT) {
+  const lines = [];
+  let line = '';
+  for (const word of String(text).split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && textWidth(next, font) > maxW) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
 export function textHeight(text, font = FONT) {
   return String(text).split('\n').length * lineHeight(font) - 2;
 }

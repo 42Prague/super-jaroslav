@@ -7,7 +7,7 @@ import { PORTRAIT } from '../src/art/portrait.js';
 import { buildPeople, buildHelpers } from '../src/art/people.js';
 import { JACKET } from '../src/art/palette.js';
 import { parseColor } from '../src/engine/pixels.js';
-import { hasGlyph, HANZI } from '../src/engine/font.js';
+import { hasGlyph, HANZI, wrapLines, textWidth } from '../src/engine/font.js';
 import { TEXTS } from '../src/texts.js';
 import LEVEL from '../src/levels/level.js';
 import { CAR_TYPES } from '../src/art/cars.js';
@@ -70,9 +70,17 @@ test('lidé v davu mají všechny pózy', () => {
 
 test('písmo umí všechny znaky z textů hry', () => {
   const ground = LEVEL.sections.map((s) => s.groundText?.text || '');
-  const strings = [...Object.values(TEXTS), LEVEL.year, LEVEL.place, LEVEL.tagline, LEVEL.speech, ...ground];
+  const strings = [...Object.values(TEXTS), LEVEL.year, LEVEL.place, LEVEL.tagline, `„${LEVEL.speech.text}“`, LEVEL.speech.date, ...ground];
   for (const s of strings) for (const ch of s.toUpperCase()) assert.ok(hasGlyph(ch), `chybí znak „${ch}“ v „${s}“`);
   for (const t of Object.values(CAR_TYPES)) for (const ch of t.label) assert.ok(hasGlyph(ch, HANZI), `HANZI: chybí znak ${ch} (auto ${t.label})`);
+});
+
+test('zalamování po slovech: žádný řádek není širší, nic se neztratí', () => {
+  const text = LEVEL.speech.text.toUpperCase();
+  const lines = wrapLines(text, 200);
+  assert.ok(lines.length > 1);
+  for (const l of lines) assert.ok(textWidth(l) <= 200, l);
+  assert.equal(lines.join(' '), text);
 });
 
 test('snímky Povšíka mají kolem sebe místo na obrys (nic se neořízne)', () => {

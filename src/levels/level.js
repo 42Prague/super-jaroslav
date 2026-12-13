@@ -12,7 +12,11 @@ export default {
   place: 'Prezident Odbory KOVO',
   tagline: 'Sbírej penízky a rozdej škodovákům, znič čínskou konkurenci!',
   music: 'now',
-  speech: 'Budu sjednocovat lidi.',
+  // Skutečný citát z 26. 11. 2026 – ve finále v bublině s datem, v uvozovkách.
+  speech: {
+    text: 'Budu sjednocovat lidi, určitě do toho dám všechno. Není to jen můj mandát, ale mandát nás všech odborářů a zaměstnanců.',
+    date: '26. 11. 2026',
+  },
   sections: [
     {
       name: 'Praha · AFI City',

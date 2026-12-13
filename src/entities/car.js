@@ -121,6 +121,7 @@ export class Car {
   smash(world, dir) {
     if (this.wrecked) return;
     this.wrecked = true;
+    world.carsSmashed++; // do statistiky v cíli
     this.wreckT = 0;
     this.charging = false;
     this.revT = 0;

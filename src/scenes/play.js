@@ -52,8 +52,10 @@ export class PlayScene {
     }
     this.gate = parsed.goal ? new Gate(parsed.goal.x, parsed.goal.y) : null;
     this.tiles = new AnimatedTiles(parsed); // bedny, pneumatiky, pásy
+    this.carsTotal = this.cars.length;
 
     this.coinsCollected = 0;
+    this.carsSmashed = 0;
     this.comboT = 0;
     this.combo = 0;
     this.hudBump = 0;

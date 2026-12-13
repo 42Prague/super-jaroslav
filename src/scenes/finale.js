@@ -2,7 +2,11 @@
 import { TILE, FINALE, COINS_PER_LEVEL } from '../config.js';
 import { TILE_PALLET } from '../levels/legend.js';
 import { Menu } from '../engine/menu.js';
+import { wrapLines } from '../engine/font.js';
 import { TEXTS } from '../texts.js';
+
+const TYPE_SPEED = 28; // písmen citátu za sekundu
+const READ_TIME = 5; // s – jak dlouho zůstane celý citát na obrazovce
 
 /** Penízek letící po oblouku do davu. */
 class FlyingCoin {
@@ -35,6 +39,8 @@ export class Finale {
     this.nextThrow = 0;
     this.celebrated = false;
     this.chimneyBlue = 0; // komín v pozadí: 0 zelený … 1 modrý (rozsvítí se při rozhazování)
+    this.typed = 0; // kolik písmen citátu už je vidět
+    this.readT = 0; // jak dlouho už je citát celý
     this.menu = new Menu([
       { id: 'again', label: TEXTS.again },
       { id: 'title', label: TEXTS.toTitle },
@@ -89,8 +95,17 @@ export class Finale {
         if (this.t > 7) { hero.x = this.stageX - hero.w / 2; hero.y = this.stageTop - hero.h; }
       }
     } else if (this.state === 'speech') {
+      // citát se vypisuje; potvrzení ho napřed dopíše, další potvrzení pokračuje
       hero.pose = 'idle';
-      if (this.t > 2.2 || (this.t > 0.6 && w.input.confirmed())) this.go(this.toThrow > 0 ? 'throw' : 'celebrate');
+      const len = w.level.speech ? w.level.speech.text.length : 0;
+      const skip = this.t > 0.6 && w.input.confirmed();
+      if (this.typed < len) {
+        this.typed = skip ? len : Math.min(len, this.typed + dt * TYPE_SPEED);
+      } else {
+        this.readT += dt;
+        if (skip || !len) this.readT = READ_TIME;
+      }
+      if (this.readT >= READ_TIME) this.go(this.toThrow > 0 ? 'throw' : 'celebrate');
     } else if (this.state === 'throw') {
       hero.pose = 'throw';
       this.nextThrow -= dt;
@@ -145,9 +160,6 @@ export class Finale {
       const p = f.pos;
       r.sprite(coin[Math.floor(f.t * 20) % coin.length], p.x, p.y);
     }
-    // transparent nad pódiem
-    const banner = this.w.assets.stageBanner;
-    r.sprite(banner, this.stageX - banner.width / 2, this.stageTop - 70);
   }
 
   drawUi(r) {
@@ -160,27 +172,40 @@ export class Finale {
       r.text(TEXTS.thanks, W / 2, y, '#ffd547', { align: 'center', scale: 2 });
       const all = this.toThrow >= COINS_PER_LEVEL;
       if (this.t > 0.7) {
-        const m = Math.floor(this.w.time / 60), s = String(Math.floor(this.w.time % 60)).padStart(2, '0');
-        r.text(`${this.toThrow}/${COINS_PER_LEVEL} · ${all ? TEXTS.allCoins : TEXTS.notAllCoins}`, W / 2, y + 26, all ? '#7dff9a' : '#ffffff', { align: 'center' });
-        r.text(`ČAS ${m}:${s}`, W / 2, y + 42, '#cfc6b6', { align: 'center' });
+        const w = this.w;
+        const m = Math.floor(w.time / 60), s = String(Math.floor(w.time % 60)).padStart(2, '0');
+        const stats = `${TEXTS.statCoins} ${this.toThrow}/${COINS_PER_LEVEL} · ${TEXTS.statCars} ${w.carsSmashed}/${w.carsTotal}`;
+        r.text(stats, W / 2, y + 26, all ? '#7dff9a' : '#ffffff', { align: 'center' });
+        r.text(`${TEXTS.statTime} ${m}:${s}`, W / 2, y + 42, '#cfc6b6', { align: 'center' });
       }
       if (this.t > 1.4) this.menu.draw(r);
     }
   }
 
+  /** Bublina s portrétem: jméno, datum a citát v uvozovkách (vypisuje se po písmenech). */
   drawSpeech(r) {
     const a = this.w.assets;
+    const speech = this.w.level.speech;
+    if (!speech) return;
     const k = Math.min(1, this.t / 0.25);
     const W = r.viewW;
-    const boxW = Math.min(W - 20, 300), boxH = 84;
-    const x = Math.round((W - boxW) / 2), y = Math.round(30 - (1 - k) * 30);
+    const boxW = Math.min(W - 20, 360);
+    const x = Math.round((W - boxW) / 2), y = Math.round(24 - (1 - k) * 30);
+    const tx = x + 78, textW = boxW - 78 - 8;
+    const lines = wrapLines(`„${speech.text}“`.toUpperCase(), textW);
+    const boxH = Math.max(a.portrait.height + 10, 30 + lines.length * 12 + 6);
     r.rect(x + 2, y + 3, boxW, boxH, '#000000', 0.4 * k);
     r.rect(x, y, boxW, boxH, '#ffd547', k);
     r.rect(x + 2, y + 2, boxW - 4, boxH - 4, '#1c1630', k);
     r.image(a.portrait, x + 6, y + 5, { alpha: k });
-    const txt = this.w.level.speech || '';
-    const shown = txt.slice(0, Math.floor(this.t * 28));
-    r.text('JAROSLAV POVŠÍK', x + 78, y + 14, '#ffd547', { alpha: k });
-    r.text(shown.toUpperCase(), x + 78, y + 36, '#ffffff', { alpha: k });
+    r.text('JAROSLAV POVŠÍK', tx, y + 6, '#ffd547', { alpha: k });
+    r.text(speech.date, x + boxW - 8, y + 6, '#cfc6b6', { align: 'right', alpha: k });
+    // vypsat jen tolik písmen, kolik už „zaznělo“ (uvozovky se počítají navíc)
+    let left = this.typed >= speech.text.length ? Infinity : Math.floor(this.typed) + 1;
+    lines.forEach((line, i) => {
+      if (left <= 0) return;
+      r.text(line.slice(0, left), tx, y + 26 + i * 12, '#ffffff', { alpha: k });
+      left -= line.length + 1;
+    });
   }
 }

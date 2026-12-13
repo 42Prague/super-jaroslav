@@ -277,16 +277,6 @@ export function buildTree(seed = 7) {
   return b.outline(OUT);
 }
 
-/** Transparent nad pódiem z palet – na něm Povšík ve finále rozhazuje penízky. */
-export function buildStageBanner() {
-  const W = 70, H = 14;
-  const b = new PixelBuffer(W, H);
-  b.fillRect(0, 0, W, H, KOVO_BLUE.main);
-  b.hline(0, W - 1, 0, KOVO_BLUE.light);
-  drawText(b, 'KOVO MB', Math.round((W - textWidth('KOVO MB')) / 2), 1, '#ffffff', FONT);
-  return b.outline(OUT);
-}
-
 export function buildPersonShadow(w = 14) {
   const b = new PixelBuffer(w, 3);
   for (let x = 1; x < w - 1; x++) b.set(x, 1, '#00000055');

@@ -1,4 +1,5 @@
-// Všechny texty hry na jednom místě. Pravidlo: na obrazovce max. jedna krátká věta.
+// Všechny texty hry na jednom místě. Pravidlo: na obrazovce max. jedna krátká věta
+// (výjimka: citát ve finále, ten je v src/levels/level.js).
 
 export const TEXTS = {
   loading: 'NABÍJENÍ…',
@@ -21,9 +22,11 @@ export const TEXTS = {
   contract: 'KOLEKTIVNÍ SMLOUVA',
   contractUsed: 'SMLOUVA TĚ CHRÁNÍ',
   solidarity: 'SOLIDARITA!',
-  thanks: 'DĚKUJEME',
-  allCoins: 'VŠECH 42 PRO LIDI!',
-  notAllCoins: 'LIDÉ ČEKAJÍ NA VŠECH 42',
+  // cíl
+  thanks: 'DĚKUJEME ZA PODPORU',
+  statCoins: 'PENÍZKY',
+  statCars: 'ZNIČENÁ AUTA',
+  statTime: 'ČAS',
   again: 'ZNOVU',
   toTitle: 'ÚVOD',
 };

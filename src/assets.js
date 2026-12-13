@@ -13,7 +13,6 @@ import { buildPeople, buildHelpers } from './art/people.js';
 import {
   buildCheckpoint, buildGatehouse, buildBarrier, buildTires, buildConveyor, buildLift,
   buildGirder, buildPallet, buildCone, buildRoadSign, buildLamp, buildBush, buildFence, buildTree,
-  buildStageBanner,
 } from './art/props.js';
 import { groundTile, solidBlock } from './art/tiles.js';
 import { buildBackdrop } from './art/backdrops.js';
@@ -63,7 +62,6 @@ export function assetTasks(assets) {
       assets.tires = mapC(buildTires());
       assets.conveyor = mapC(buildConveyor());
       assets.lift = C(buildLift());
-      assets.stageBanner = C(buildStageBanner());
     },
     () => {
       const logo = buildLogo();

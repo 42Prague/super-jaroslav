@@ -56,7 +56,7 @@ if (what === 'props' || what === 'all') {
   sheet('props', [
     [cp.off, cp.punch, cp.on, pr.buildGatehouse(), bar.post, bar.frames[0], bar.frames[4], bar.frames[7]],
     [...pr.buildTires(), ...pr.buildConveyor(), pr.buildLift(), pr.buildGirder(), pr.buildPallet(), pr.buildCone(), pr.buildRoadSign()],
-    [pr.buildLamp(), pr.buildBush(), pr.buildFence(), pr.buildTree(), pr.buildStageBanner()],
+    [pr.buildLamp(), pr.buildBush(), pr.buildFence(), pr.buildTree()],
     ...pe.buildPeople().map((p) => Object.values(p)),
     pe.buildHelpers().map((p) => p.run0), // kolegové ze Solidarity v modrých bundách
   ], { scale: 5, bg: '#7ec8f0' });

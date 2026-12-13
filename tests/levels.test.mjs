@@ -16,8 +16,9 @@ test('level má úseky v pořadí Praha → D10 → Boleslav → Škoda → KOVO
   assert.ok(p.spawns.filter((s) => s.type === 'car').length >= 8);
 });
 
-test('level má údaje pro kartu před hrou', () => {
+test('level má údaje pro kartu před hrou a citát s datem pro finále', () => {
   for (const key of ['id', 'year', 'place', 'tagline']) assert.ok(LEVEL[key], key);
+  assert.ok(LEVEL.speech.text && LEVEL.speech.date);
 });
 
 test('nápis od studentů je vyrytý na startu i v cíli', () => {
