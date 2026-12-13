@@ -1,8 +1,8 @@
 {
-  "name": "super-povsik",
+  "name": "super-jaroslav",
   "version": "1.0.0",
   "private": true,
-  "description": "Super Povšík – retro plošinovka (dárek). Bez závislostí, bez buildu.",
+  "description": "Super Jaroslav – retro plošinovka (dárek). Bez závislostí, bez buildu.",
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 8000",

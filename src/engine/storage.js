@@ -1,5 +1,5 @@
 // Nastavení uložené v prohlížeči (localStorage): zatím jen vypnutý zvuk.
-const KEY = 'superPovsik.v1';
+const KEY = 'superJaroslav.v1';
 
 function read() {
   try {

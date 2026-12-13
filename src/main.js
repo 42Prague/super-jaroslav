@@ -1,4 +1,4 @@
-// Super Povšík – start hry a přepínání obrazovek: titulka → karta levelu → hra → cíl.
+// Super Jaroslav – start hry a přepínání obrazovek: titulka → karta levelu → hra → cíl.
 //
 // Ladicí parametry v adrese:
 //   ?play=1             rovnou do hry (bez titulky a karty)

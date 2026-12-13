@@ -97,5 +97,5 @@ if (what === 'backdrop' || what === 'all') {
 if (what === 'logo' || what === 'all') {
   const { buildLogo } = await import('../src/art/logo.js');
   const l = buildLogo();
-  sheet('logo', [[l.super], [l.povsik]], { scale: 3, bg: '#3a86dc' });
+  sheet('logo', [[l.super], [l.name]], { scale: 3, bg: '#3a86dc' });
 }

@@ -1,8 +1,9 @@
-# Super Povšík
+# Super Jaroslav
 
-Krátká retro plošinovka. Super Povšík běží časem pozpátku: ze současnosti přes 90. léta
-a ještěrku ve Škodovce až na vojnu. Cestou sbírá **42 penízků** a v cíli je rozhodí lidem,
-kteří na něj čekají. Auta čínské konkurence skokem shora zničí, spadnou dolů z obrazovky.
+Krátká retro plošinovka, dárek od studentů 42 Prague ke znovuzvolení Jaroslava Povšíka.
+Povšík běží z Prahy po D10 do Mladé Boleslavi, přes Škodovku až k Odborům KOVO. Cestou sbírá
+**42 penízků** a v cíli je rozhodí lidem, kteří na něj čekají. Auta čínské konkurence skokem
+shora zničí, spadnou dolů z obrazovky.
 
 **Hrát:** otevři stránku hry (GitHub Pages) na počítači nebo na telefonu (na šířku).
 

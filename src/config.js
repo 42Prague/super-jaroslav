@@ -1,6 +1,6 @@
 // Všechna nastavení hry na jednom místě. Měň čísla tady, ne v kódu.
 
-export const GAME_TITLE = 'Super Povšík';
+export const GAME_TITLE = 'Super Jaroslav';
 
 // Obrazovka (herní pixely). Výška je pevná, šířka se přizpůsobí displeji.
 export const VIEW_H = 270;

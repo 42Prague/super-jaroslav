@@ -45,22 +45,22 @@ export class TitleScene {
     r.rect(0, 0, W, 116, '#0d0b10', 0.25);
 
     const a = this.game.assets;
-    // logo
+    // logo: SUPER nad začátkem jména
     const bob = Math.round(Math.sin(this.t * 2) * 2);
-    r.image(a.logo.super, W / 2 - a.logo.super.width / 2 - 40, 14 + bob);
-    r.image(a.logo.povsik, W / 2 - a.logo.povsik.width / 2, 40 + bob);
+    const name = a.logo.name;
+    const nx = Math.round(W / 2 - name.width / 2), ny = 38 + bob;
+    r.image(a.logo.super, nx + 6, 8 + bob);
+    r.image(name, nx, ny);
     // odlesk přes logo (jen přes písmena)
     const sweep = ((this.t * 0.45) % 1.8) - 0.2;
     if (sweep > 0 && sweep < 1) {
-      const img = a.logoShine;
-      const lx = W / 2 - img.width / 2;
-      const bandX = Math.round(sweep * img.width);
+      const bandX = Math.round(sweep * name.width);
       const { ctx } = r;
       ctx.save();
       ctx.beginPath();
-      ctx.rect(r.snap(lx + bandX), 0, 14, r.viewH);
+      ctx.rect(r.snap(nx + bandX), 0, 14, r.viewH);
       ctx.clip();
-      r.image(img, lx, 40 + bob, { alpha: 0.45 });
+      r.image(a.logoShine, nx, ny, { alpha: 0.45 });
       ctx.restore();
     }
     // portrét v rámu

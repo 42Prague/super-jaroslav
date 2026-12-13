@@ -69,7 +69,7 @@ export function assetTasks(assets) {
       const logo = buildLogo();
       assets.logo = mapObj(logo, C);
       // bílá silueta loga pro odlesk
-      const shine = logo.povsik.clone();
+      const shine = logo.name.clone();
       for (let i = 0; i < shine.data.length; i += 4) if (shine.data[i + 3]) shine.data.set([255, 255, 255], i);
       assets.logoShine = C(shine);
     },
