@@ -73,3 +73,15 @@ test('písmo umí všechny znaky z textů hry', () => {
   for (const s of strings) for (const ch of s.toUpperCase()) assert.ok(hasGlyph(ch), `chybí znak „${ch}“ v „${s}“`);
   for (const t of Object.values(CAR_TYPES)) for (const ch of t.label) assert.ok(hasGlyph(ch, HANZI), `HANZI: chybí znak ${ch} (auto ${t.label})`);
 });
+
+test('snímky Povšíka mají kolem sebe místo na obrys (nic se neořízne)', () => {
+  // na levém, pravém a horním kraji smí být jen obrys (dole stojí boty na zemi)
+  const outline = parseColor('#2a1a14');
+  for (const [name, frames] of Object.entries(buildHero(2026))) {
+    for (const f of frames) for (let y = 0; y < f.h - 1; y++) for (let x = 0; x < f.w; x++) {
+      if ((x > 0 && x < f.w - 1 && y > 0) || !f.alpha(x, y)) continue;
+      const c = f.get(x, y);
+      assert.ok(c[0] === outline[0] && c[1] === outline[1] && c[2] === outline[2], `${name}: bez obrysu na kraji ${x},${y}`);
+    }
+  }
+});

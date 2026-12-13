@@ -4,8 +4,11 @@
 import { PixelBuffer } from '../engine/pixels.js';
 import { JACKET } from './palette.js';
 
-export const HERO_W = 24;
-export const HERO_H = 38;
+// Snímek má kolem postavy volný okraj (vlevo, vpravo a nahoře), aby se ruce zvednuté
+// do stran ani vlasy při pohupování nedostaly za hranu obrázku a neořízl se jim obrys.
+const PAD_X = 2, PAD_TOP = 2;
+export const HERO_W = 24 + PAD_X * 2;
+export const HERO_H = 38 + PAD_TOP;
 
 // ── Éra 2026: zlaté vlnité vlasy, bílý vous, modrá bunda, černá košile ─────────
 const PAL_2026 = {
@@ -208,28 +211,29 @@ export function buildHeroFrame(eraKey, pose) {
   const pal = era.palette;
   const f = new PixelBuffer(HERO_W, HERO_H);
   const bob = pose.bob || 0;
-  const torsoX = 5, torsoY = 18 + bob;
+  const torsoX = PAD_X + 5, torsoY = PAD_TOP + 18 + bob;
   const hipY = torsoY + 9;
+  const X = (x) => PAD_X + x; // vodorovné souřadnice kloubů (bez okraje)
 
   // Kyčle: pro snímky na zemi dorovnáme výšku tak, aby nižší bota stála na spodním řádku.
   let legShift = 0;
   if (pose.grounded) {
     const probe = new PixelBuffer(HERO_W, HERO_H + 12);
-    const a = drawLeg(probe, pal, era.leg.front, era.leg.shoe, { x: 12, y: hipY }, ...pose.legF);
-    const b = drawLeg(probe, pal, era.leg.back, era.leg.shoe, { x: 10, y: hipY }, ...pose.legB);
+    const a = drawLeg(probe, pal, era.leg.front, era.leg.shoe, { x: X(13), y: hipY }, ...pose.legF);
+    const b = drawLeg(probe, pal, era.leg.back, era.leg.shoe, { x: X(10), y: hipY }, ...pose.legB);
     legShift = HERO_H - 1 - Math.max(a, b);
   }
   const shift = (y) => y + legShift;
 
   // vzadu: zadní ruka a zadní noha
-  drawArm(f, pal, era.arm.back, { x: 7, y: shift(torsoY + 3) }, ...pose.armB);
-  drawLeg(f, pal, era.leg.back, era.leg.shoe, { x: 10, y: shift(hipY) }, ...pose.legB);
-  drawLeg(f, pal, era.leg.front, era.leg.shoe, { x: 13, y: shift(hipY) }, ...pose.legF);
+  drawArm(f, pal, era.arm.back, { x: X(7), y: shift(torsoY + 3) }, ...pose.armB);
+  drawLeg(f, pal, era.leg.back, era.leg.shoe, { x: X(10), y: shift(hipY) }, ...pose.legB);
+  drawLeg(f, pal, era.leg.front, era.leg.shoe, { x: X(13), y: shift(hipY) }, ...pose.legF);
   // trup a hlava (hlava o pixel „dozadu“ za pohybem těla – vlasy působí živěji)
   f.drawRows(era.torso, pal, torsoX, shift(torsoY));
-  f.drawRows(headRows(era, pose.head), pal, 1, shift(bob > 1 ? bob - 1 : 0));
+  f.drawRows(headRows(era, pose.head), pal, X(1), shift(PAD_TOP + (bob > 1 ? bob - 1 : 0)));
   // přední ruka přes trup
-  drawArm(f, pal, era.arm.front, { x: 15, y: shift(torsoY + 3) }, ...pose.armF);
+  drawArm(f, pal, era.arm.front, { x: X(15), y: shift(torsoY + 3) }, ...pose.armF);
   return f;
 }
 
