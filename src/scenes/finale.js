@@ -1,8 +1,7 @@
-// Finále levelu. Registr typů: nový typ finále přidej do FINALES (viz levely 2–4).
+// Finále: Povšík vyleze na pódium z palet, řekne citát a rozhází penízky lidem v davu.
 import { TILE, FINALE, COINS_PER_LEVEL } from '../config.js';
 import { TILE_PALLET } from '../levels/legend.js';
 import { Menu } from '../engine/menu.js';
-import { storage } from '../engine/storage.js';
 import { TEXTS } from '../texts.js';
 
 /** Penízek letící po oblouku do davu. */
@@ -24,8 +23,8 @@ class FlyingCoin {
   }
 }
 
-/** Rozdávání penízků lidem v davu (level 1). */
-class CoinsCrowdFinale {
+/** Rozdávání penízků lidem v davu. */
+export class Finale {
   constructor(world) {
     this.w = world;
     this.state = 'walk';
@@ -34,11 +33,11 @@ class CoinsCrowdFinale {
     this.thrown = 0;
     this.toThrow = world.coinsCollected;
     this.nextThrow = 0;
-    this.saved = false;
+    this.celebrated = false;
     this.chimneyBlue = 0; // komín v pozadí: 0 zelený … 1 modrý (rozsvítí se při rozhazování)
     this.menu = new Menu([
       { id: 'again', label: TEXTS.again },
-      { id: 'next', label: TEXTS.next },
+      { id: 'title', label: TEXTS.toTitle },
     ], { w: 84 });
     this.menu.sel = 1;
     // pódium = palety (S) v mapě
@@ -117,9 +116,8 @@ class CoinsCrowdFinale {
       if (this.thrown >= this.toThrow && !this.flying.length) this.go('celebrate');
     } else if (this.state === 'celebrate') {
       hero.pose = 'cheer';
-      if (!this.saved) {
-        this.saved = true;
-        storage.saveLevelResult(w.level.id, this.toThrow, w.time);
+      if (!this.celebrated) {
+        this.celebrated = true;
         w.audio.playSong('fanfare', true);
         w.particles.confetti(this.cameraTarget(), w.camera.y + 10, 70, w.renderer.viewW);
         w.audio.sfx('cheer');
@@ -130,8 +128,8 @@ class CoinsCrowdFinale {
       if (this.t > 1.4) {
         this.menu.layout(w.input, w.renderer.viewW / 2, 94, 'fin');
         const choice = this.menu.update(w.input, w.audio, dt);
-        if (choice === 'again') w.game.restartLevel(w.level);
-        else if (choice === 'next') w.game.goTimeline();
+        if (choice === 'again') w.game.startLevel();
+        else if (choice === 'title') w.game.goTitle();
       }
     }
   }
@@ -186,12 +184,3 @@ class CoinsCrowdFinale {
     r.text(shown.toUpperCase(), x + 78, y + 36, '#ffffff', { alpha: k });
   }
 }
-
-/** Připravené typy finále pro další levely (zatím jen jednoduchá náhrada). */
-class PlaceholderFinale extends CoinsCrowdFinale {}
-
-export const FINALES = {
-  'coins-crowd': CoinsCrowdFinale,
-  'microwave-queue': PlaceholderFinale, // TODO level 2: fronta na mikrovlnky
-  certificate: PlaceholderFinale, // TODO level 4: osvědčení vedoucího + titulky
-};

@@ -1,8 +1,8 @@
-// Super Povšík – start hry a přepínání obrazovek.
+// Super Povšík – start hry a přepínání obrazovek: titulka → karta levelu → hra → cíl.
 //
 // Ladicí parametry v adrese:
-//   ?level=soucasnost   rovnou do levelu
-//   &x=120              start na dlaždici 120 (např. 236 = těsně před cílem)
+//   ?play=1             rovnou do hry (bez titulky a karty)
+//   &x=120              start na dlaždici 120 (např. 236 = těsně před cílem; sám o sobě taky spustí hru)
 //   &debug=1            hitboxy a číslo dlaždice
 //   &fast=1             bez čekání na úvodních obrazovkách
 import { Renderer } from './engine/renderer.js';
@@ -11,19 +11,18 @@ import { AudioEngine } from './engine/audio.js';
 import { startLoop } from './engine/loop.js';
 import { storage } from './engine/storage.js';
 import { parseLevel } from './levels/parse.js';
-import { LEVELS, levelById } from './levels/index.js';
+import LEVEL from './levels/level.js';
 import { buildLevelGraphics } from './assets.js';
 import { BootScene } from './scenes/boot.js';
 import { TitleScene } from './scenes/title.js';
-import { TimelineScene } from './scenes/timeline.js';
 import { IntroScene } from './scenes/intro.js';
 import { PlayScene } from './scenes/play.js';
 import { TEXTS } from './texts.js';
 
 const q = new URLSearchParams(location.search);
 const params = {
-  level: q.get('level'),
   x: q.get('x') ? Number(q.get('x')) : null,
+  play: q.get('play') === '1' || q.has('x'),
   debug: q.get('debug') === '1',
   fast: q.get('fast') === '1',
 };
@@ -33,7 +32,7 @@ const renderer = new Renderer(canvas);
 const audio = new AudioEngine(storage.muted);
 const input = new Input(renderer, () => audio.unlock());
 
-const levelCache = new Map();
+let levelCache = null;
 
 const game = {
   renderer,
@@ -41,7 +40,7 @@ const game = {
   audio,
   params,
   debug: params.debug,
-  levels: LEVELS,
+  level: LEVEL,
   assets: {},
   scene: null,
 
@@ -51,18 +50,16 @@ const game = {
   },
 
   /** Rozparsovaný level + jeho grafika (postaví se jednou a pak se pamatuje). */
-  levelData(level) {
-    let d = levelCache.get(level.id);
-    if (!d) {
-      const parsed = parseLevel(level);
-      d = { parsed, gfx: buildLevelGraphics(parsed) };
-      levelCache.set(level.id, d);
+  levelData() {
+    if (!levelCache) {
+      const parsed = parseLevel(LEVEL);
+      levelCache = { parsed, gfx: buildLevelGraphics(parsed) };
     }
-    return d;
+    return levelCache;
   },
 
   extraBootTasks() {
-    return [() => this.levelData(LEVELS[0])];
+    return [() => this.levelData()];
   },
 
   toggleMute() {
@@ -75,32 +72,19 @@ const game = {
     this.setScene(new TitleScene(this));
   },
 
-  goTimeline(selected) {
-    const idx = selected ?? Math.max(0, LEVELS.indexOf(this.scene?.level));
-    this.setScene(new TimelineScene(this, idx));
+  /** Karta levelu (rok, název, věta) a pak hra. */
+  startLevel() {
+    this.setScene(new IntroScene(this));
   },
 
-  startLevel(level) {
-    this.setScene(new IntroScene(this, level, this.scene?.odo?.digits?.join('').trim() || '2026'));
-  },
-
-  playLevel(level, opts = {}) {
-    this.setScene(new PlayScene(this, level, opts));
-  },
-
-  restartLevel(level) {
-    this.setScene(new IntroScene(this, level, level.year));
+  playLevel(opts = {}) {
+    this.setScene(new PlayScene(this, opts));
   },
 };
 
 function afterBoot() {
-  const lvl = params.level && levelById(params.level);
-  if (lvl) {
-    if (lvl.ready) game.playLevel(lvl, { startTile: params.x });
-    else game.goTimeline(LEVELS.indexOf(lvl));
-  } else {
-    game.goTitle();
-  }
+  if (params.play) game.playLevel({ startTile: params.x });
+  else game.goTitle();
 }
 
 game.setScene(new BootScene(game, afterBoot));

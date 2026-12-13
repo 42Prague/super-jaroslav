@@ -12,19 +12,19 @@ import { Car } from '../entities/car.js';
 import { Coin, CoinPop, Powerup } from '../entities/items.js';
 import { Checkpoint, Lift, Gate } from '../entities/props.js';
 import { Person, Helper, HELPER_COUNT } from '../entities/crowd.js';
-import { FINALES } from './finale.js';
+import { Finale } from './finale.js';
 import { TEXTS } from '../texts.js';
 
 export class PlayScene {
-  constructor(game, level, opts = {}) {
+  constructor(game, opts = {}) {
     this.game = game;
-    this.level = level;
+    this.level = game.level;
     this.input = game.input;
     this.audio = game.audio;
     this.assets = game.assets;
     this.renderer = game.renderer;
     this.texts = TEXTS;
-    const { parsed, gfx } = game.levelData(level);
+    const { parsed, gfx } = game.levelData();
     this.parsed = parsed;
     this.gfx = gfx;
     this.map = new TileMap(parsed);
@@ -32,7 +32,7 @@ export class PlayScene {
     this.camera = new Camera();
 
     const start = parsed.start;
-    this.hero = new Hero(start.x, start.y, level.hero);
+    this.hero = new Hero(start.x, start.y);
     this.checkpoint = { x: start.x, y: start.y };
     this.cars = [];
     this.coins = [];
@@ -83,7 +83,7 @@ export class PlayScene {
     if (opts.startTile) this.placeHeroAtTile(opts.startTile);
     this.camera.snap(this.hero.cx, this.renderer.viewW, this.map.width);
     this.input.controlsEnabled = true;
-    this.audio.playSong(level.music);
+    this.audio.playSong(this.level.music);
   }
 
   placeHeroAtTile(tx) {
@@ -165,7 +165,6 @@ export class PlayScene {
 
   startFinale() {
     if (this.state === 'finale') return;
-    const Finale = FINALES[this.level.finale] || FINALES['coins-crowd'];
     this.state = 'finale';
     this.finale = new Finale(this);
   }
@@ -179,7 +178,7 @@ export class PlayScene {
       const choice = this.pauseMenu.update(input, this.audio, dt);
       if (input.pressed('pause') || choice === 'resume') this.setPaused(false);
       else if (choice === 'sound') this.game.toggleMute();
-      else if (choice === 'quit') this.game.goTimeline();
+      else if (choice === 'quit') this.game.goTitle();
       return;
     }
     input.uiZones = this.hudZones();

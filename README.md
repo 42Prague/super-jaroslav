@@ -16,11 +16,9 @@ kteří na něj čekají. Auta čínské konkurence skokem shora zničí, spadno
 
 Na telefonu jde hra přidat na plochu („Přidat na plochu“). Pak se hraje přes celou obrazovku.
 
-## Levely
-1. **2026 · Prezident Odbory KOVO**: Praha (AFI City Tower, 42 Prague) → dálnice D10 → Mladá Boleslav → závod Škoda → 8. brána → Odbory KOVO
-2. **90. léta · Mikrovlnky pro všechny**: připravujeme
-3. **1977 · Ještěrka**: připravujeme (speciální jízda)
-4. **Vojna**: připravujeme
+## Level
+**2026 · Prezident Odbory KOVO**: Praha (AFI City Tower, 42 Prague) → dálnice D10 → Mladá Boleslav → závod Škoda → 8. brána → Odbory KOVO.
+Hra má jen tento jeden level: titulka → karta levelu → hra → cíl.
 
 ## Spuštění lokálně
 Hra nepotřebuje žádnou instalaci ani build.
@@ -30,17 +28,16 @@ python3 -m http.server 8000
 # otevři http://localhost:8000
 ```
 
-Ladicí parametry v adrese: `?level=soucasnost` (rovnou do hry), `&x=120` (start na dlaždici 120),
+Ladicí parametry v adrese: `?play=1` (rovnou do hry), `?x=120` (rovnou do hry od dlaždice 120),
 `&debug=1` (hitboxy), `&fast=1` (bez čekání na úvodu).
 
 ## Úpravy
 - **Texty:** `src/texts.js`
 - **Čísla (rychlost, skok, počet srdíček…):** `src/config.js`
-- **Mapa levelu:** `src/levels/01-soucasnost.js`. Jeden znak je jedna dlaždice, legenda je v `src/levels/legend.js`.
-- **Nový level:** zkopíruj existující soubor levelu a přidej ho do `src/levels/index.js`.
+- **Mapa levelu, citát ve finále, nápis v hlíně:** `src/levels/level.js`. Jeden znak je jedna dlaždice, legenda je v `src/levels/legend.js`.
 - **Grafika:** `src/art/`. Sprity jsou zapsané textem (znak = pixel), náhledy vytvoří `node tools/sprite-preview.mjs all`.
 
-Kontrola po úpravě (každý level musí mít přesně 42 penízků, start a cíl):
+Kontrola po úpravě (level musí mít přesně 42 penízků, start, cíl a dav):
 
 ```sh
 npm test

@@ -31,7 +31,7 @@ const mapObj = (o, fn) => Object.fromEntries(Object.entries(o).map(([k, v]) => [
 /** Jednotlivé kroky načítání (kvůli ukazateli „nabíjení baterky“). */
 export function assetTasks(assets) {
   return [
-    () => { assets.hero = { 2026: mapObj(buildHero(2026), mapC) }; },
+    () => { assets.hero = mapObj(buildHero(2026), mapC); },
     () => { assets.portrait = C(fromRows(PORTRAIT.rows, PORTRAIT.palette)); },
     () => {
       assets.coin = mapC(buildCoinFrames());

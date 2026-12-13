@@ -8,7 +8,7 @@ const approach = (v, target, step) => (v < target ? Math.min(v + step, target) :
 const CONVEYOR_SPEED = 55;
 
 export class Hero {
-  constructor(x, y, era = 2026) {
+  constructor(x, y) {
     this.w = 12;
     this.h = 30;
     this.x = x + (TILE - this.w) / 2;
@@ -17,7 +17,6 @@ export class Hero {
     this.py = this.y;
     this.vx = 0;
     this.vy = 0;
-    this.era = era;
     this.facing = 1;
     this.onGround = false;
     this.coyote = 0;
@@ -184,7 +183,7 @@ export class Hero {
   }
 
   frame(assets) {
-    const frames = assets.hero[this.era][this.anim];
+    const frames = assets.hero[this.anim];
     if (this.anim === 'throw') return frames[Math.min(frames.length - 1, Math.floor(this.animT))];
     return frames[Math.floor(this.animT) % frames.length];
   }

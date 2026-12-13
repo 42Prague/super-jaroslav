@@ -9,7 +9,7 @@ export class TitleScene {
     this.t = 0;
     this.cam = 900;
     this.heroX = -40;
-    const { gfx } = game.levelData(game.levels[0]);
+    const { gfx } = game.levelData();
     this.gfx = gfx;
     game.input.controlsEnabled = false;
     game.input.uiZones = [];
@@ -25,7 +25,7 @@ export class TitleScene {
     if (input.pressed('mute')) this.game.toggleMute();
     if (this.t > 0.4 && input.confirmed()) {
       this.game.audio.sfx('click');
-      this.game.goTimeline();
+      this.game.startLevel();
     }
   }
 
@@ -70,7 +70,7 @@ export class TitleScene {
     r.rect(px - 2, py - 2, p.width + 4, p.height + 4, '#1c1630');
     r.image(p, px, py);
     // Povšík běží po spodku obrazovky
-    const frames = a.hero[2026].run;
+    const frames = a.hero.run;
     r.image(frames[Math.floor(this.t * 12) % frames.length], this.heroX, 222 - HERO_H);
     // výzva
     const touch = this.game.input.touchMode;

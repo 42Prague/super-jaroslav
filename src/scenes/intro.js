@@ -1,7 +1,40 @@
-// Karta levelu: rok na tachometru, místo a jedna věta. Mezitím se připraví grafika levelu.
-import { Odometer } from './timeline.js';
+// Karta před hrou: rok na tachometru, název a jedna věta. Mezitím se připraví grafika levelu.
 import { TEXTS } from '../texts.js';
 import { textWidth } from '../engine/font.js';
+
+/** Počítadlo jako tachometr: číslice se z nul dotočí na rok. */
+class Odometer {
+  constructor(from, to) {
+    this.pos = [...from].map(Number);
+    this.target = [...to].map(Number);
+  }
+
+  update(dt) {
+    this.pos = this.pos.map((p, i) => p + (this.target[i] - p) * Math.min(1, dt * 4));
+  }
+
+  draw(r, cx, y) {
+    const cw = 14, ch = 20, n = this.pos.length;
+    const x0 = Math.round(cx - ((cw + 2) * n) / 2);
+    r.rect(x0 - 4, y - 4, (cw + 2) * n + 6, ch + 8, '#c8ced6');
+    r.rect(x0 - 2, y - 2, (cw + 2) * n + 2, ch + 4, '#14101c');
+    const digit = (v) => String(((v % 10) + 10) % 10);
+    const { ctx } = r;
+    this.pos.forEach((p, i) => {
+      const x = x0 + i * (cw + 2);
+      r.rect(x, y, cw, ch, i % 2 ? '#2a2238' : '#241d30');
+      const base = Math.floor(p), frac = p - base;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(r.snap(x), r.snap(y), cw, ch);
+      ctx.clip();
+      r.text(digit(base), x + cw / 2, y + 1 - frac * ch, '#ffffff', { align: 'center', outline: null });
+      r.text(digit(base + 1), x + cw / 2, y + 1 + (1 - frac) * ch, '#ffffff', { align: 'center', outline: null });
+      ctx.restore();
+    });
+    r.rect(x0 - 2, y + ch / 2, (cw + 2) * n + 2, 1, '#00000055');
+  }
+}
 
 /** Dlouhou větu zalomí na dva řádky (u čárky, jinak u mezery nejblíž středu). */
 function wrap(text, maxW) {
@@ -15,12 +48,11 @@ function wrap(text, maxW) {
 }
 
 export class IntroScene {
-  constructor(game, level, fromYear = '2026') {
+  constructor(game) {
     this.game = game;
-    this.level = level;
+    this.level = game.level;
     this.t = 0;
-    this.odo = new Odometer(fromYear);
-    this.odo.set(level.year);
+    this.odo = new Odometer('0'.repeat(this.level.year.length), this.level.year);
     this.ready = false;
     game.input.controlsEnabled = false;
     game.input.uiZones = [];
@@ -29,12 +61,12 @@ export class IntroScene {
   update(dt) {
     this.t += dt;
     if (!this.ready && this.t > 0.05) {
-      this.game.levelData(this.level); // postaví grafiku (jen poprvé)
+      this.game.levelData(); // postaví grafiku (jen poprvé)
       this.ready = true;
     }
     this.odo.update(dt);
     const skip = this.t > 0.5 && this.game.input.confirmed();
-    if (this.ready && (this.t > 2.4 || skip || this.game.params.fast)) this.game.playLevel(this.level);
+    if (this.ready && (this.t > 2.4 || skip || this.game.params.fast)) this.game.playLevel();
   }
 
   render() {

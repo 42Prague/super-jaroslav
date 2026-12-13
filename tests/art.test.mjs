@@ -9,7 +9,7 @@ import { JACKET } from '../src/art/palette.js';
 import { parseColor } from '../src/engine/pixels.js';
 import { hasGlyph, HANZI } from '../src/engine/font.js';
 import { TEXTS } from '../src/texts.js';
-import { LEVELS } from '../src/levels/index.js';
+import LEVEL from '../src/levels/level.js';
 import { CAR_TYPES } from '../src/art/cars.js';
 
 test('všechny snímky Povšíka mají stejnou velikost', () => {
@@ -69,7 +69,7 @@ test('lidé v davu mají všechny pózy', () => {
 });
 
 test('písmo umí všechny znaky z textů hry', () => {
-  const strings = [...Object.values(TEXTS), ...LEVELS.flatMap((l) => [l.year, l.place, l.tagline, l.speech || '', l.groundText?.text || ''])];
+  const strings = [...Object.values(TEXTS), LEVEL.year, LEVEL.place, LEVEL.tagline, LEVEL.speech, LEVEL.groundText.text];
   for (const s of strings) for (const ch of s.toUpperCase()) assert.ok(hasGlyph(ch), `chybí znak „${ch}“ v „${s}“`);
   for (const t of Object.values(CAR_TYPES)) for (const ch of t.label) assert.ok(hasGlyph(ch, HANZI), `HANZI: chybí znak ${ch} (auto ${t.label})`);
 });

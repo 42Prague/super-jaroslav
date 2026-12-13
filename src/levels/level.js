@@ -1,17 +1,13 @@
-// Level 1 · 2026 · Prezident Odbory KOVO – současnost (Mladá Boleslav).
+// Level · 2026 · Prezident Odbory KOVO – současnost (Mladá Boleslav). Hra má jen tento level.
 // Trasa: Praha (AFI City Tower, 42 Prague) → dálnice D10 → Mladá Boleslav → závod Škoda → Odbory KOVO.
 // Legenda znaků je v src/levels/legend.js. Každý úsek má 17 řádků stejné délky.
-// Kontrola (přesně 42 penízků, start, cíl): node tools/validate-levels.mjs
+// Kontrola (přesně 42 penízků, start, cíl, dav): node tools/validate-levels.mjs
 
 export default {
   id: 'soucasnost',
-  ready: true,
-  type: 'platform', // platform = běh a skoky, ride = jízda (ještěrka)
-  finale: 'coins-crowd', // rozhazování penízků do davu
   year: '2026',
   place: 'Prezident Odbory KOVO',
   tagline: 'Sbírej penízky a rozdej škodovákům, znič čínskou konkurenci!',
-  hero: 2026, // vzhled Povšíka (src/art/hero.js)
   music: 'now',
   speech: 'Budu sjednocovat lidi.',
   // nápis vyrytý v hlíně hned na startu (sloupec a řádek dlaždice, kde začíná)

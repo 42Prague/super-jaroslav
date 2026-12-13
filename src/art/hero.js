@@ -243,5 +243,3 @@ export function buildHero(eraKey = 2026) {
   for (const [name, poses] of Object.entries(POSES)) out[name] = poses.map((p) => buildHeroFrame(eraKey, p));
   return out;
 }
-
-export const HERO_ERAS = Object.keys(ERAS);

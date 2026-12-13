@@ -94,6 +94,6 @@ export function checkLevel(level, coinsRequired) {
   if (!p.goal) problems.push(`Level „${level.id}“ nemá cíl (G).`);
   if (p.coinTotal !== coinsRequired) problems.push(`Level „${level.id}“ má ${p.coinTotal} penízků, musí mít přesně ${coinsRequired}.`);
   if (p.start && p.goal && p.goal.x <= p.start.x) problems.push(`Level „${level.id}“: cíl musí být vpravo od startu.`);
-  if (level.finale === 'coins-crowd' && !p.spawns.some((s) => s.type === 'person')) problems.push(`Level „${level.id}“: finále potřebuje dav (w).`);
+  if (!p.spawns.some((s) => s.type === 'person')) problems.push(`Level „${level.id}“: finále potřebuje dav (w).`);
   return problems;
 }
