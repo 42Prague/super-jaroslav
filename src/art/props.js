@@ -191,8 +191,10 @@ export function buildPallet() {
 }
 
 // ── Dekorace ─────────────────────────────────────────────────────────────────
+export const CONE_W = 10, CONE_H = 13; // podle velikosti ho přeskakuje autopilot na titulce
+
 export function buildCone() {
-  const b = new PixelBuffer(10, 13);
+  const b = new PixelBuffer(CONE_W, CONE_H);
   for (let y = 0; y < 10; y++) {
     const half = 1 + Math.floor(y / 3);
     b.hline(5 - half, 4 + half, y, y === 3 || y === 4 || y === 7 ? '#ffffff' : '#ff7a1a');

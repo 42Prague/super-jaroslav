@@ -6,12 +6,12 @@ import { Camera } from '../engine/camera.js';
 import { Menu } from '../engine/menu.js';
 import { TOUCH_ZONES } from '../engine/input.js';
 import { HILLS_FACTOR, FAR_FACTOR, NEAR_FACTOR, CLOUD_FACTOR, drawChimneyGlow } from '../art/backdrops.js';
-import { TILE_CRATE, TILE_TIRES, TILE_CONVEYOR_R, TILE_CONVEYOR_L } from '../levels/legend.js';
 import { Hero } from '../entities/hero.js';
 import { Car } from '../entities/car.js';
 import { Coin, CoinPop, Powerup } from '../entities/items.js';
 import { Checkpoint, Lift, Gate } from '../entities/props.js';
 import { Person, Helper, HELPER_COUNT } from '../entities/crowd.js';
+import { AnimatedTiles } from '../entities/tile-props.js';
 import { Finale } from './finale.js';
 import { TEXTS } from '../texts.js';
 
@@ -51,15 +51,7 @@ export class PlayScene {
       else if (s.type === 'person') this.people.push(new Person(s.x, s.y, personIndex++));
     }
     this.gate = parsed.goal ? new Gate(parsed.goal.x, parsed.goal.y) : null;
-    this.crates = new Map();
-    for (const [idx, content] of parsed.crates) this.crates.set(idx, { content, used: false, bumpT: 0 });
-    this.tireAnim = new Map();
-    this.animated = []; // dlaždice kreslené každý snímek (bedny, pneumatiky, pásy)
-    parsed.grid.forEach((t, idx) => {
-      if (t === TILE_CRATE || t === TILE_TIRES || t === TILE_CONVEYOR_R || t === TILE_CONVEYOR_L) {
-        this.animated.push({ idx, t, tx: idx % parsed.cols, ty: Math.floor(idx / parsed.cols) });
-      }
-    });
+    this.tiles = new AnimatedTiles(parsed); // bedny, pneumatiky, pásy
 
     this.coinsCollected = 0;
     this.comboT = 0;
@@ -113,14 +105,13 @@ export class PlayScene {
   }
 
   bumpTile(tx, ty) {
-    const idx = ty * this.map.cols + tx;
-    const crate = this.crates.get(idx);
+    const crate = this.tiles.crateAt(tx, ty);
     this.particles.dust(tx * TILE + 8, (ty + 1) * TILE + 2, 2);
     if (!crate) {
       this.audio.sfx('bump');
       return;
     }
-    crate.bumpT = 0.16;
+    this.tiles.bump(crate);
     if (crate.used) {
       this.audio.sfx('bump');
       return;
@@ -138,7 +129,7 @@ export class PlayScene {
   }
 
   bounceTires(tx, ty) {
-    this.tireAnim.set(ty * this.map.cols + tx, 0.18);
+    this.tiles.squashTires(tx, ty);
     this.audio.sfx('tires');
     this.particles.dust(tx * TILE + 8, ty * TILE, 4);
   }
@@ -219,8 +210,7 @@ export class PlayScene {
     for (const h of this.helpers) h.update(this, dt);
     this.helpers = this.helpers.filter((h) => !h.gone);
     if (this.gate) this.gate.update(this, dt);
-    for (const c of this.crates.values()) if (c.bumpT > 0) c.bumpT -= dt;
-    for (const [k, v] of this.tireAnim) if (v - dt <= 0) this.tireAnim.delete(k); else this.tireAnim.set(k, v - dt);
+    this.tiles.update(dt);
 
     if (this.finale) this.finale.update(dt);
     const focus = this.finale ? this.finale.cameraTarget() : this.hero.cx;
@@ -299,7 +289,7 @@ export class PlayScene {
     r.layer(this.gfx.tiles, cam.x, -cam.y);
     const assets = this.assets;
     if (this.gate) this.gate.drawBack(r, a, assets);
-    this.drawAnimatedTiles(r);
+    this.tiles.draw(r, assets, this.t);
     for (const c of this.checkpoints) c.draw(r, a, assets);
     for (const l of this.lifts) l.draw(r, a, assets);
     for (const p of this.powerups) p.draw(r, a, assets);
@@ -352,26 +342,6 @@ export class PlayScene {
     }
     // komín svítí vlastním světlem → až po tónování západu slunce
     drawChimneyGlow(r, b, camX, this.finale ? this.finale.chimneyBlue : 0, this.t);
-  }
-
-  drawAnimatedTiles(r) {
-    const a = this.assets;
-    const x0 = r.camX - TILE, x1 = r.camX + r.viewW + TILE;
-    for (const t of this.animated) {
-      const x = t.tx * TILE, y = t.ty * TILE;
-      if (x < x0 || x > x1) continue;
-      if (t.t === TILE_CRATE) {
-        const c = this.crates.get(t.idx);
-        const lift = c.bumpT > 0 ? Math.sin((c.bumpT / 0.16) * Math.PI) * 5 : 0;
-        const img = c.used ? a.crateUsed : a.crate[Math.floor(this.t * 6) % a.crate.length];
-        r.sprite(img, x, y - lift);
-      } else if (t.t === TILE_TIRES) {
-        r.sprite(a.tires[this.tireAnim.has(t.idx) ? 1 : 0], x, y);
-      } else {
-        const f = Math.floor(this.t * 12) % a.conveyor.length;
-        r.sprite(a.conveyor[t.t === TILE_CONVEYOR_R ? f : a.conveyor.length - 1 - f], x, y);
-      }
-    }
   }
 
   drawHud(r) {

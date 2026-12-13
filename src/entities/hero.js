@@ -32,8 +32,10 @@ export class Hero {
     this.contract = false;
     this.solidarity = 0;
     this.platform = null;
-    this.control = true; // ve finále řídí hru skript
+    this.control = true; // ve finále a na titulní obrazovce řídí postavu skript
     this.autoDir = 0;
+    this.autoJump = false; // skript: skočit (ve vzduchu = dvojskok)
+    this.autoJumpHeld = false; // skript: držet skok (vyšší skok)
     this.anim = 'idle';
     this.animT = 0;
     this.pose = null; // vynucená animace (finále)
@@ -62,9 +64,9 @@ export class Hero {
     if (this.hurtT <= 0) this.vx = approach(this.vx, dir * max, a * dt);
 
     // ── skok (s rezervou: coyote time a jump buffer) ──
-    const jumpPressed = this.control && input.pressed('jump');
+    const jumpPressed = this.control ? input.pressed('jump') : this.autoJump;
     const jumpHeld = this.control ? input.down('jump') : this.autoJumpHeld;
-    this.jumpBuffer = jumpPressed || this.autoJump ? PHYS.jumpBuffer : Math.max(0, this.jumpBuffer - dt);
+    this.jumpBuffer = jumpPressed ? PHYS.jumpBuffer : Math.max(0, this.jumpBuffer - dt);
     this.autoJump = false;
     this.coyote = this.onGround ? PHYS.coyoteTime : Math.max(0, this.coyote - dt);
     if (this.onGround) this.airJumps = PHYS.airJumps;
