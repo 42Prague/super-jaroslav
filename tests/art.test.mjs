@@ -69,7 +69,8 @@ test('lidé v davu mají všechny pózy', () => {
 });
 
 test('písmo umí všechny znaky z textů hry', () => {
-  const strings = [...Object.values(TEXTS), LEVEL.year, LEVEL.place, LEVEL.tagline, LEVEL.speech, LEVEL.groundText.text];
+  const ground = LEVEL.sections.map((s) => s.groundText?.text || '');
+  const strings = [...Object.values(TEXTS), LEVEL.year, LEVEL.place, LEVEL.tagline, LEVEL.speech, ...ground];
   for (const s of strings) for (const ch of s.toUpperCase()) assert.ok(hasGlyph(ch), `chybí znak „${ch}“ v „${s}“`);
   for (const t of Object.values(CAR_TYPES)) for (const ch of t.label) assert.ok(hasGlyph(ch, HANZI), `HANZI: chybí znak ${ch} (auto ${t.label})`);
 });

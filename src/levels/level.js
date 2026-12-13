@@ -3,6 +3,9 @@
 // Legenda znaků je v src/levels/legend.js. Každý úsek má 17 řádků stejné délky.
 // Kontrola (přesně 42 penízků, start, cíl, dav): node tools/validate-levels.mjs
 
+// Nápis vyrytý v hlíně na startu a stejný v cíli pod davem.
+const GIFT = 'od 42prague studentů';
+
 export default {
   id: 'soucasnost',
   year: '2026',
@@ -10,13 +13,12 @@ export default {
   tagline: 'Sbírej penízky a rozdej škodovákům, znič čínskou konkurenci!',
   music: 'now',
   speech: 'Budu sjednocovat lidi.',
-  // nápis vyrytý v hlíně hned na startu (sloupec a řádek dlaždice, kde začíná)
-  groundText: { text: 'od 42prague studentů', col: 1, row: 15 },
   sections: [
     {
       name: 'Praha · AFI City',
       theme: 'park',
       backdrop: 'praha',
+      groundText: { text: GIFT, col: 1, row: 15 }, // sloupec a řádek dlaždice v tomto úseku
       rows: [
         '................................................',
         '................................................',
@@ -113,6 +115,7 @@ export default {
       name: 'Odbory KOVO',
       theme: 'plaza',
       backdrop: 'kovo',
+      groundText: { text: GIFT, col: 16, row: 15 }, // pod pódiem a davem, kam se ve finále dívá kamera
       rows: [
         '........................................',
         '........................................',

@@ -20,6 +20,14 @@ test('level má údaje pro kartu před hrou', () => {
   for (const key of ['id', 'year', 'place', 'tagline']) assert.ok(LEVEL[key], key);
 });
 
+test('nápis od studentů je vyrytý na startu i v cíli', () => {
+  const p = parseLevel(LEVEL);
+  assert.equal(p.groundTexts.length, 2);
+  assert.equal(p.groundTexts[0].text, p.groundTexts[1].text);
+  const last = p.sections[p.sections.length - 1];
+  assert.ok(p.groundTexts[1].col >= last.col0, 'druhý nápis je v posledním úseku');
+});
+
 const tiny = (rows) => ({ id: 'test', sections: [{ name: 'a', theme: 'park', backdrop: 'praha', rows }] });
 const blank = () => Array.from({ length: LEVEL_ROWS }, () => '....');
 

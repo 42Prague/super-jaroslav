@@ -22,7 +22,7 @@ import {
   TILE_GROUND, TILE_BLOCK, TILE_PLATFORM, TILE_PALLET, SOLID,
 } from './levels/legend.js';
 import { TILE } from './config.js';
-import { drawText } from './engine/font.js';
+import { drawText, textWidth, FONT } from './engine/font.js';
 
 const C = toCanvas;
 const mapC = (arr) => arr.map(C);
@@ -77,11 +77,24 @@ export function assetTasks(assets) {
 }
 
 // ── Grafika konkrétního levelu ───────────────────────────────────────────────
-/** Nápis vyrytý do hlíny: tmavá rýha a světlá písmena (velkými, písmo nemá malá). */
+/**
+ * Nápis v hlíně: dvojnásobná světlá písmena (nahoře světlejší) s tmavým obrysem a stínem,
+ * aby na hnědé zemi nesplýval. Písmo má jen velká písmena. Písmena začínají 3 px pod horní
+ * hranou dlaždice `row`, háčky a kroužky jsou nad nimi.
+ */
 function engrave(layer, { text, col, row }) {
-  const x = col * TILE + 2, y = row * TILE - 1;
-  drawText(layer, text, x + 1, y + 1, '#3e2614');
-  drawText(layer, text, x, y, '#f2dcae');
+  const S = 2, PAD = 2;
+  const mask = new PixelBuffer(textWidth(text) + 1, FONT.top + FONT.height + 1);
+  drawText(mask, text, 0, 0, '#ffffff');
+  const letters = new PixelBuffer(mask.w * S + PAD * 2, mask.h * S + PAD * 2);
+  for (let y = 0; y < mask.h; y++) for (let x = 0; x < mask.w; x++) {
+    if (mask.alpha(x, y)) letters.fillRect(PAD + x * S, PAD + y * S, S, S, y < FONT.top + 3 ? '#fff6d8' : '#ffd77a');
+  }
+  const out = new PixelBuffer(letters.w + 1, letters.h + 1);
+  for (let y = 0; y < letters.h; y++) for (let x = 0; x < letters.w; x++) if (letters.alpha(x, y)) out.set(x + 1, y + 1, '#2a1a10');
+  out.blit(letters);
+  out.outline('#2a1a10');
+  layer.blit(out, col * TILE + 2 - PAD, row * TILE + 3 - PAD - FONT.top * S);
 }
 
 const DECOR_BUILDERS = {
@@ -117,7 +130,7 @@ export function buildLevelGraphics(parsed) {
       layer.blit(pallet, x, y);
     }
   }
-  if (parsed.groundText) engrave(layer, parsed.groundText);
+  for (const g of parsed.groundTexts) engrave(layer, g);
   const { chimney, ...layers } = buildBackdrop(parsed.sections, parsed.width);
   return {
     tiles: C(layer),

@@ -63,6 +63,7 @@ export class TitleScene {
       r.image(a.logoShine, nx, ny, { alpha: 0.45 });
       ctx.restore();
     }
+    r.text(TEXTS.credit, W / 2, 94, '#ffffff', { align: 'center' });
     // portrét v rámu
     const p = a.portrait;
     const px = Math.round(W / 2 - p.width / 2), py = 116;
@@ -72,11 +73,11 @@ export class TitleScene {
     // Povšík běží po spodku obrazovky
     const frames = a.hero.run;
     r.image(frames[Math.floor(this.t * 12) % frames.length], this.heroX, 222 - HERO_H);
-    // výzva
+    // výzva a věnování
     const touch = this.game.input.touchMode;
     if (Math.floor(this.t * 2) % 2 === 0) {
-      r.text(touch ? TEXTS.tapToStartTouch : TEXTS.tapToStart, W / 2, 232, '#ffffff', { align: 'center' });
+      r.text(touch ? TEXTS.tapToStartTouch : TEXTS.tapToStart, W / 2, 228, '#ffffff', { align: 'center' });
     }
-    r.text(TEXTS.credit, W / 2, H - 14, '#cfc6b6', { align: 'center', alpha: 0.8 });
+    r.text(TEXTS.gift, W / 2, H - 22, '#ffd547', { align: 'center' });
   }
 }

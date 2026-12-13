@@ -6,6 +6,8 @@ export const TEXTS = {
   tapToStartDesktop: 'STISKNI MEZERNÍK',
   tapToStartTouch: 'ŤUKNI A JEDEME',
   rotatePhone: 'OTOČ TELEFON NA ŠÍŘKU',
+  gift: 'DÁREK OD 42PRAGUE STUDENTŮ',
+  credit: 'GRATULUJEME KE ZNOVUZVOLENÍ · 2026',
   paused: 'PAUZA',
   resume: 'POKRAČOVAT',
   quit: 'ODEJÍT',
@@ -22,5 +24,4 @@ export const TEXTS = {
   again: 'ZNOVU',
   toTitle: 'ÚVOD',
   controlsDesktop: '← → BĚH · ↑ / MEZERNÍK SKOK',
-  credit: 'DÁREK KE ZNOVUZVOLENÍ · 2026',
 };

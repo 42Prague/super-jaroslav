@@ -9,12 +9,13 @@ export class LevelError extends Error {}
 
 /**
  * Spojí úseky levelu vedle sebe a vytáhne z nich dlaždice, objekty a ozdoby.
- * Vrací { cols, rows, width, height, grid, crates, spawns, decor, sections, start, goal, coinTotal, groundText }.
+ * Vrací { cols, rows, width, height, grid, crates, spawns, decor, sections, start, goal, coinTotal, groundTexts }.
  */
 export function parseLevel(level) {
   if (!level.sections?.length) throw new LevelError(`Level „${level.id}“ nemá žádné úseky.`);
   const rows = LEVEL_ROWS;
   const sections = [];
+  const groundTexts = []; // nápisy vyryté do hlíny: { text, col, row } (sloupec už v celém levelu)
   let cols = 0;
   for (const [si, s] of level.sections.entries()) {
     const name = s.name || `úsek ${si + 1}`;
@@ -24,6 +25,7 @@ export function parseLevel(level) {
       if (r.length !== w) throw new LevelError(`Level „${level.id}“, ${name}, řádek ${ri}: délka ${r.length}, čekáno ${w}.`);
     });
     sections.push({ name, theme: s.theme, backdrop: s.backdrop, col0: cols, cols: w, x0: cols * TILE, x1: (cols + w) * TILE });
+    if (s.groundText) groundTexts.push({ ...s.groundText, col: cols + s.groundText.col });
     cols += w;
   }
 
@@ -77,7 +79,7 @@ export function parseLevel(level) {
     start,
     goal,
     coinTotal,
-    groundText: level.groundText || null, // { text, col, row } – nápis vyrytý do hlíny
+    groundTexts,
   };
 }
 
